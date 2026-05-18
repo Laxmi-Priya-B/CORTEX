@@ -1,0 +1,268 @@
+.contract-page {
+  padding: 50px;
+  width: 100%;
+  overflow-y: auto;
+}
+
+.contract-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.contract-title {
+  font-size: 64px;
+  font-weight: 700;
+  color: #111111;
+  margin-bottom: 18px;
+}
+
+.contract-subtitle {
+  font-size: 20px;
+  color: #555555;
+  max-width: 700px;
+  line-height: 1.7;
+  margin-bottom: 36px;
+}
+
+.contract-upload-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.contract-upload-box {
+  padding: 18px 28px;
+  border-radius: 18px;
+  border: 1px solid #dcdcdc;
+  background: white;
+  cursor: pointer;
+  transition: 0.2s ease;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.contract-upload-box:hover {
+  transform: translateY(-2px);
+}
+
+.uploaded-contract {
+  font-size: 14px;
+  color: #666666;
+  max-width: 320px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.contract-upload-box:hover {
+  transform: translateY(-2px);
+}
+
+.contract-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 20px;
+  padding: 28px;
+  border: 1px solid #dcdcdc;
+}
+
+.stat-card h2 {
+  font-size: 42px;
+  margin-bottom: 10px;
+  color: #111111;
+}
+
+.stat-card p {
+  color: #666666;
+  font-size: 15px;
+}
+
+.contract-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+.contract-card {
+  background: white;
+  border-radius: 20px;
+  padding: 28px;
+  border: 1px solid #dcdcdc;
+  transition: 0.2s ease;
+}
+
+.contract-card:hover {
+  transform: translateY(-4px);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.card-header h3 {
+  font-size: 24px;
+  color: #111111;
+}
+
+.contract-card p {
+  color: #555555;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.risk {
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.high {
+  background: #111111;
+  color: white;
+}
+
+.medium {
+  background: #555555;
+  color: white;
+}
+
+.low {
+  background: #dcdcdc;
+  color: black;
+}
+
+.risk-bar {
+  width: 100%;
+  height: 10px;
+  background: #ececec;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.risk-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.high-fill {
+  width: 90%;
+  background: #111111;
+}
+
+.medium-fill {
+  width: 60%;
+  background: #555555;
+}
+
+.low-fill {
+  width: 30%;
+  background: #999999;
+}
+
+
+.uploaded-contract {
+  margin-top: 16px;
+  font-size: 15px;
+  color: #555555;
+}
+
+.uploaded-contract {
+  margin-top: 16px;
+  font-size: 15px;
+  color: #555555;
+  max-width: 320px;
+  word-break: break-word;
+  line-height: 1.5;
+}
+
+.contract-summary-card {
+  background: white;
+  border: 1px solid #dcdcdc;
+  border-radius: 24px;
+  padding: 32px;
+  margin-bottom: 40px;
+}
+
+.summary-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.summary-top h2 {
+  font-size: 32px;
+  color: #111111;
+}
+
+.summary-status {
+  background: #111111;
+  color: white;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.summary-item {
+  background: #f8f8f8;
+  border-radius: 18px;
+  padding: 24px;
+}
+
+.summary-item h3 {
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+.summary-item p {
+  color: #666666;
+}
+
+.summary-points {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.summary-point {
+  color: #444444;
+  font-size: 16px;
+}
+
+.analyze-button {
+  margin-top: 10px;
+  padding: 14px 24px;
+  border: none;
+  border-radius: 14px;
+  background: #111111;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.analyze-button:hover {
+  transform: translateY(-2px);
+}

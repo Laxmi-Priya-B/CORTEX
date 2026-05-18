@@ -1,0 +1,56 @@
+import os
+import json
+import chromadb
+
+from sentence_transformers import SentenceTransformer
+
+BASE_DIR = os.path.dirname(
+    os.path.dirname(
+        os.path.dirname(
+            os.path.dirname(os.path.abspath(__file__))
+        )
+    )
+)
+
+CHUNKS_DATA_PATH = os.path.join(BASE_DIR, "data", "chunks")
+
+model = SentenceTransformer("all-MiniLM-L6-v2")
+
+chroma_client = chromadb.PersistentClient(path="./chroma_db")
+
+collection = chroma_client.get_or_create_collection(
+    name="legal_documents"
+)
+
+
+def generate_embeddings(json_file_name):
+    json_path = os.path.join(CHUNKS_DATA_PATH, json_file_name)
+
+    with open(json_path, "r", encoding="utf-8") as f:
+        chunks = json.load(f)
+
+    for chunk in chunks:
+        embedding = model.encode(chunk["text"]).tolist()
+
+        collection.upsert(
+            ids=[chunk["chunk_id"]],
+            embeddings=[embedding],
+            documents=[chunk["text"]],
+            metadatas=[chunk["metadata"]]
+        )
+
+    print(f"Embeddings stored for: {json_file_name}")
+
+def store_embeddings(chunks):
+
+    for chunk in chunks:
+        embedding = model.encode(chunk["text"]).tolist()
+
+        collection.upsert(
+            ids=[chunk["chunk_id"]],
+            embeddings=[embedding],
+            documents=[chunk["text"]],
+            metadatas=[chunk["metadata"]]
+        )
+
+    print("Embeddings stored successfully")
