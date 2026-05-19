@@ -277,6 +277,77 @@ CASE:
         }
     
 
+def analyze_case_risk(case_text):
+
+    retrieved_chunks = retrieve_similar_chunks(case_text, top_k=5)
+
+    context = "\n\n".join(
+        [chunk["document"] for chunk in retrieved_chunks]
+    )
+
+    prompt = f"""
+You are an expert AI legal risk assessor. Using the provided case text and retrieved legal precedents, analyze litigation risk and return STRICT JSON only.
+
+Rules:
+- Return ONLY valid JSON
+- No markdown or extra text
+- Output must be parseable with json.loads()
+
+Return format:
+
+{{
+    "risk_score": number,
+    "risk_level": "Low|Medium|High",
+    "case_strength": "string",
+    "analysis_summary": "string",
+    "key_risk_factors": [
+        {{"title":"string","description":"string"}}
+    ],
+    "evidence_strength": {{"witnesses":"Low/Medium/High", "documents":"Low/Medium/High"}},
+    "similar_precedents": [
+        {{"case":"string","citation":"string","similarity":number}}
+    ],
+    "recommendations": "string"
+}}
+
+RETRIEVED_PRECEDENTS:
+{context}
+
+CASE_TEXT:
+{case_text}
+"""
+
+    response = client.chat.completions.create(
+        model="poolside/laguna-xs.2:free",
+        messages=[
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ],
+        temperature=0.2
+    )
+
+    content = response.choices[0].message.content.strip()
+
+    try:
+        return json.loads(content)
+
+    except Exception:
+        print("JSON PARSE ERROR (case risk):")
+        print(content)
+        return {
+            "risk_score": 0,
+            "risk_level": "Unknown",
+            "case_strength": "Unknown",
+            "analysis_summary": "Model returned invalid JSON.",
+            "key_risk_factors": [],
+            "evidence_strength": {},
+            "similar_precedents": [],
+            "recommendations": "Analysis failed."
+        }
+    
+
 
 def generate_courtroom_opening(case_text, role):
 

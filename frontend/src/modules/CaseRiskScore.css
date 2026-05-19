@@ -1,0 +1,133 @@
+:root{
+  --bg:#0f1724;
+  --card:#0b1220;
+  --muted:#15202b;
+  --accent:#64a3ff;
+  --danger:#ff6b6b;
+  --success:#52d869;
+  --text:#e6eef8;
+}
+
+.case-risk-container{
+  padding:20px;
+  color:#142238;
+}
+
+.case-risk-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:16px;
+}
+
+.case-risk-header h2{margin:0;color:#102238;font-size:28px;letter-spacing:-0.02em}
+
+.controls{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.upload-btn{
+  background:linear-gradient(180deg,#0e1a2a,#0b1420);
+  border:1px solid rgba(255,255,255,0.04);
+  padding:8px 12px;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.filename{
+  font-size:14px;
+  color:#43506a;
+  max-width:320px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.analyze-btn{
+  background:var(--accent);
+  color:#04203b;
+  border:none;
+  padding:8px 14px;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.error-text{color:#ffb4b4;margin-top:8px}
+
+.case-risk-body{
+  display:flex;
+  gap:18px;
+  margin-top:18px;
+}
+
+.left-column{flex:0 0 420px}
+.right-column{flex:1}
+
+.risk-summary-card{
+  display:flex;
+  gap:18px;
+  align-items:center;
+  background:var(--card);
+  padding:18px;
+  border-radius:12px;
+}
+
+.risk-circle{
+  width:140px;
+  height:140px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:conic-gradient(var(--danger) 78%, var(--muted) 78% 100%);
+}
+
+.risk-number{
+  font-size:26px;
+  font-weight:700;
+  color:var(--text);
+}
+
+.risk-meta{display:flex;flex-direction:column;gap:8px}
+
+.risk-badge{padding:6px 10px;border-radius:14px;font-weight:600;width:max-content}
+.risk-badge.low{background:rgba(82,216,105,0.12);color:var(--success)}
+.risk-badge.medium{background:rgba(255,178,77,0.08);color:#ffd88a}
+.risk-badge.high{background:rgba(255,107,107,0.12);color:var(--danger)}
+
+.predicted-strength{font-size:14px}
+
+.key-factors{margin-top:14px}
+.key-factors h4,.evidence-strength h4,.ai-analysis h4,.similar-precedents h4,.recommendations h4{margin:0 0 10px;color:#102238;font-size:18px}
+.factors-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.factor-card{background:var(--card);padding:12px;border-radius:10px}
+.factor-title{font-weight:700;margin-bottom:6px}
+.factor-desc{font-size:13px;color:#c7d9ee}
+
+.evidence-strength{margin-top:14px}
+.evidence-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.02)}
+.evidence-key{font-weight:600}
+.evidence-value{opacity:0.95}
+
+.ai-analysis, .similar-precedents, .recommendations{background:var(--card);padding:14px;border-radius:10px;margin-bottom:12px}
+.analysis-text, .recommendation-text{color:#dfeefe}
+
+.precedent-card{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);margin-bottom:8px}
+.precedent-title{font-weight:700}
+.precedent-meta{font-size:13px;color:#bcd7f6}
+
+.empty{color:#9fb6d9;padding:8px}
+
+.predicted-strength strong,.evidence-key,.evidence-value{color:#102238}
+
+.predicted-strength div{color:#33425e;margin-top:4px}
+
+.analysis-text,.recommendation-text,.precedent-meta,.factor-desc{line-height:1.6}
+
+@media (max-width:900px){
+  .case-risk-body{flex-direction:column}
+  .left-column{flex:unset}
+}

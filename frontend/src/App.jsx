@@ -253,7 +253,8 @@ export default function App() {
           {activeModule === "Case Risk Score" && (
             <CaseRiskScore
               file={file}
-              setQuery={setQuery}
+              setFile={setFile}
+              apiBaseUrl={apiBaseUrl}
             />
           )}
 

@@ -13,6 +13,9 @@ BASE_DIR = os.path.dirname(
 RAW_DATA_PATH = os.path.join(BASE_DIR, "data", "raw")
 PROCESSED_DATA_PATH = os.path.join(BASE_DIR, "data", "processed")
 
+os.makedirs(RAW_DATA_PATH, exist_ok=True)
+os.makedirs(PROCESSED_DATA_PATH, exist_ok=True)
+
 
 def extract_text_from_pdf(pdf_path):
     document = fitz.open(pdf_path)

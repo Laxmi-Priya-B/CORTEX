@@ -16,14 +16,22 @@ CHUNKS_DATA_PATH = os.path.join(BASE_DIR, "data", "chunks")
 
 model = SentenceTransformer("all-MiniLM-L6-v2")
 
-chroma_client = chromadb.PersistentClient(path="./chroma_db")
+try:
+    chroma_client = chromadb.PersistentClient(path="./chroma_db")
 
-collection = chroma_client.get_or_create_collection(
-    name="legal_documents"
-)
+    collection = chroma_client.get_or_create_collection(
+        name="legal_documents"
+    )
+except Exception as e:
+    print(f"Warning: embeddings store unavailable: {e}")
+    collection = None
 
 
 def generate_embeddings(json_file_name):
+    if collection is None:
+        print("Skipping embedding generation because ChromaDB is unavailable")
+        return
+
     json_path = os.path.join(CHUNKS_DATA_PATH, json_file_name)
 
     with open(json_path, "r", encoding="utf-8") as f:
@@ -42,6 +50,9 @@ def generate_embeddings(json_file_name):
     print(f"Embeddings stored for: {json_file_name}")
 
 def store_embeddings(chunks):
+    if collection is None:
+        print("Skipping embedding storage because ChromaDB is unavailable")
+        return
 
     for chunk in chunks:
         embedding = model.encode(chunk["text"]).tolist()
