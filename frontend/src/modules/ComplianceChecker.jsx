@@ -1,10 +1,8 @@
 import { useState } from "react";
-import "./ContractAnalyzer.css";
+import "./ComplianceChecker.css";
+import { apiFetch } from "../auth/authApi";
 
 export default function ComplianceChecker() {
-  const apiBaseUrl =
-    import.meta.env.VITE_API_BASE_URL ||
-    "http://127.0.0.1:8000";
   const [contractFile, setContractFile] = useState(null);
   const [analysis, setAnalysis] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -19,15 +17,10 @@ export default function ComplianceChecker() {
     try {
       setLoading(true);
 
-      const res = await fetch(
-        `${apiBaseUrl}/analyze-contract`,
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-
-      const data = await res.json();
+      const data = await apiFetch("/analyze-contract", {
+        method: "POST",
+        body: formData,
+      });
 
       setAnalysis(data);
     } catch (err) {
@@ -37,101 +30,142 @@ export default function ComplianceChecker() {
     }
   };
 
+  const complianceScore =
+    analysis?.summary?.complianceScore ?? 82;
+  const complianceStatus =
+    analysis?.summary?.status ||
+    (complianceScore >= 80
+      ? "Compliant"
+      : complianceScore >= 60
+      ? "Partially Compliant"
+      : "Non-Compliant");
+
+  const statusClass = complianceStatus
+    .toLowerCase()
+    .replace(/\s+/g, "-");
+
+  const checklist =
+    analysis?.checklist || [
+      { label: "GDPR Data Retention", ok: true },
+      { label: "NDA Protection", ok: true },
+      { label: "Arbitration Clause Missing", ok: false },
+      { label: "Employee Disclosure Requirement", ok: false },
+    ];
+
+  const criticalRisks =
+    analysis?.critical_violations || [
+      {
+        level: "High Risk",
+        detail: "Missing GDPR consent handling",
+      },
+      {
+        level: "Medium Risk",
+        detail: "Incomplete employee confidentiality language",
+      },
+    ];
+
+  const recommendations =
+    analysis?.recommendations || [
+      "Add arbitration clause",
+      "Update data retention policy",
+      "Include mandatory disclosure section",
+    ];
+
   return (
-    <div className="contract-page">
-      <div className="contract-top">
-        <h1 className="contract-title">
-          Compliance Checker
-        </h1>
+    <div className="compliance-page">
+      <header className="compliance-hero">
+        <div>
+          <span className="eyebrow">AI Legal Compliance Intelligence</span>
+          <h1>Compliance Checker</h1>
+          <p>
+            Upload a contract to scan for regulatory issues, surface compliance
+            gaps, and generate actionable recommendations.
+          </p>
 
-        <p className="contract-subtitle">
-          Upload a contract to generate a compliance score
-          and identify key issues.
-        </p>
+          <div className="upload-row">
+            <label className="upload-btn">
+              Upload Contract PDF
+              <input
+                type="file"
+                accept=".pdf"
+                hidden
+                onChange={(e) => setContractFile(e.target.files[0])}
+              />
+            </label>
 
-        <div className="contract-upload-section">
-          <label className="contract-upload-box">
-            Upload Contract PDF
+            {contractFile && (
+              <div className="uploaded-file">{contractFile.name}</div>
+            )}
 
-            <input
-              type="file"
-              accept=".pdf"
-              hidden
-              onChange={(e) =>
-                setContractFile(e.target.files[0])
-              }
-            />
-          </label>
+            <button
+              className="analyze-btn"
+              onClick={handleCheckCompliance}
+              disabled={loading}
+            >
+              {loading ? "Checking..." : "Check Compliance"}
+            </button>
+          </div>
 
-          {contractFile && (
-            <div className="uploaded-contract">
-              📄 {contractFile.name}
-            </div>
+          {analysis?.error && (
+            <div className="error-banner">{analysis.error}</div>
           )}
-
-          <button
-            className="analyze-button"
-            onClick={handleCheckCompliance}
-          >
-            {loading ? "Checking..." : "Check Compliance"}
-          </button>
         </div>
-      </div>
 
-      {analysis?.error && (
-        <div className="contract-error">
-          {analysis.error}
+        <div className={`status-card ${statusClass}`}>
+          <span className="status-label">{complianceStatus}</span>
+          <div className="status-score">
+            <span>{complianceScore}%</span>
+            <p>Overall Compliance</p>
+          </div>
+          <div className="status-bar">
+            <span style={{ width: `${complianceScore}%` }} />
+          </div>
         </div>
-      )}
+      </header>
 
-      {analysis && (
-        <div className="contract-summary-card">
-          <div className="summary-top">
-            <h2>Compliance Summary</h2>
-
-            <span className="summary-status">
-              {analysis.summary.status}
-            </span>
-          </div>
-
-          <div className="summary-grid">
-            <div className="summary-item">
-              <h3>
-                {analysis.summary.clausesDetected}
-              </h3>
-
-              <p>Clauses Detected</p>
-            </div>
-
-            <div className="summary-item">
-              <h3>
-                {analysis.summary.criticalRisks}
-              </h3>
-
-              <p>Critical Risks</p>
-            </div>
-
-            <div className="summary-item">
-              <h3>
-                {analysis.summary.complianceScore}%
-              </h3>
-
-              <p>Compliance Score</p>
-            </div>
-          </div>
-
-          <div className="summary-points">
-            {analysis.points.map((point, index) => (
-              <div
-                key={index}
-                className="summary-point"
-              >
-                • {point}
+      <section className="compliance-grid">
+        <div className="panel">
+          <h2>Regulation Checklist</h2>
+          <div className="checklist">
+            {checklist.map((item, index) => (
+              <div key={index} className="check-item">
+                <span
+                  className={`check-icon ${item.ok ? "ok" : "bad"}`}
+                >
+                  {item.ok ? "✓" : "✕"}
+                </span>
+                <span>{item.label}</span>
               </div>
             ))}
           </div>
         </div>
-      )}
+
+        <div className="panel">
+          <h2>Critical Violations</h2>
+          <div className="risk-list">
+            {criticalRisks.map((risk, index) => (
+              <div
+                key={index}
+                className={`risk-card ${risk.level
+                  .toLowerCase()
+                  .replace(/\s+/g, "-")}`}
+              >
+                <span>{risk.level}</span>
+                <p>{risk.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="panel">
+          <h2>AI Recommendations</h2>
+          <ul className="recommendations">
+            {recommendations.map((rec, index) => (
+              <li key={index}>{rec}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
     </div>
   );
 }

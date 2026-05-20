@@ -1,5 +1,6 @@
 from fastapi import FastAPI, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware
 import fitz
 import os
 from dotenv import load_dotenv
@@ -7,37 +8,61 @@ from app.services.rag_service import analyze_judgment_with_llm
 from fastapi import Form
 from app.api.routes.legal_routes import router as legal_router
 from app.api.routes.upload_routes import router as upload_router
+from app.api.routes.auth_routes import router as auth_router
 from app.services.rag_service import generate_courtroom_turn
 from app.services.rag_service import generate_courtroom_opening
 from app.services.rag_service import generate_courtroom_summary
+from app.db import Base, engine
 
 app = FastAPI(title="CORTEX API")
 
 load_dotenv()
 
+Base.metadata.create_all(bind=engine)
+
+
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request, call_next):
+        response = await call_next(request)
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "same-origin"
+        response.headers["Permissions-Policy"] = "geolocation=(), microphone=()"
+        return response
+
+
+app.add_middleware(SecurityHeadersMiddleware)
+
+
+
 def get_allowed_origins():
     origins_env = os.getenv("CORS_ORIGINS", "")
-
-    if origins_env.strip():
-        return [
-            origin.strip()
-            for origin in origins_env.split(",")
-            if origin.strip()
-        ]
-
-    return [
+    defaults = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "http://localhost:4173",
         "http://127.0.0.1:4173"
     ]
 
+    if not origins_env.strip():
+        return defaults
+
+    normalized = []
+    for origin in origins_env.split(","):
+        value = origin.strip()
+        if not value:
+            continue
+        if "://" not in value:
+            value = f"http://{value}"
+        normalized.append(value)
+
+    return list(dict.fromkeys(normalized + defaults))
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_allowed_origins(),
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
-    allow_credentials=False,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -45,6 +70,7 @@ app.add_middleware(
 # Routes
 app.include_router(legal_router)
 app.include_router(upload_router)
+app.include_router(auth_router)
 
 @app.get("/")
 def root():
@@ -54,7 +80,9 @@ from app.services.rag_service import analyze_contract_with_llm
 
 
 @app.post("/analyze-contract")
-async def analyze_contract(file: UploadFile = File(...)):
+async def analyze_contract(
+    file: UploadFile = File(...),
+):
 
     pdf_bytes = await file.read()
 
@@ -76,7 +104,9 @@ async def analyze_contract(file: UploadFile = File(...)):
     return analysis
 
 @app.post("/predict-judgment")
-async def predict_judgment(file: UploadFile = File(...)):
+async def predict_judgment(
+    file: UploadFile = File(...),
+):
 
     pdf_bytes = await file.read()
 
@@ -98,7 +128,7 @@ async def predict_judgment(file: UploadFile = File(...)):
 @app.post("/start-courtroom-session")
 async def start_courtroom_session(
     file: UploadFile = File(...),
-    role: str = Form(...)
+    role: str = Form(...),
 ):
     try:
         pdf_bytes = await file.read()
@@ -139,7 +169,9 @@ async def start_courtroom_session(
         }
 
 @app.post("/courtroom-turn")
-async def courtroom_turn(request: dict):
+async def courtroom_turn(
+    request: dict,
+):
     try:
         result = generate_courtroom_turn(
             role=request["role"],
@@ -170,7 +202,9 @@ async def courtroom_turn(request: dict):
 
 
 @app.post("/courtroom-summary")
-async def courtroom_summary(request: dict):
+async def courtroom_summary(
+    request: dict,
+):
     try:
         result = generate_courtroom_summary(
             role=request["role"],

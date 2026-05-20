@@ -1,5 +1,7 @@
 import os
 import json
+from functools import lru_cache
+from fastapi import HTTPException
 from openai import OpenAI
 from dotenv import load_dotenv
 from app.services.chat_history_service import save_chat
@@ -7,13 +9,25 @@ from app.services.retrieval_service import retrieve_similar_chunks
 
 load_dotenv()
 
-client = OpenAI(
-    api_key=os.getenv("OPENROUTER_API_KEY"),
-    base_url="https://openrouter.ai/api/v1"
-)
+
+@lru_cache(maxsize=1)
+def get_openrouter_client():
+    api_key = os.getenv("OPENROUTER_API_KEY")
+
+    if not api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="OPENROUTER_API_KEY is not configured.",
+        )
+
+    return OpenAI(
+        api_key=api_key,
+        base_url="https://openrouter.ai/api/v1",
+    )
 
 
 def generate_legal_answer(query):
+    client = get_openrouter_client()
 
     retrieved_chunks = retrieve_similar_chunks(query)
 
@@ -93,6 +107,7 @@ ANSWER:
     }
 
 def analyze_contract_with_llm(contract_text):
+    client = get_openrouter_client()
 
     prompt = f"""
 You are an expert legal contract analysis AI.
@@ -185,6 +200,7 @@ CONTRACT:
 
 
 def analyze_judgment_with_llm(case_text):
+    client = get_openrouter_client()
 
     retrieved_chunks = retrieve_similar_chunks(case_text)
 
@@ -278,6 +294,7 @@ CASE:
     
 
 def analyze_case_risk(case_text):
+    client = get_openrouter_client()
 
     retrieved_chunks = retrieve_similar_chunks(case_text, top_k=5)
 
@@ -350,6 +367,7 @@ CASE_TEXT:
 
 
 def generate_courtroom_opening(case_text, role):
+    client = get_openrouter_client()
 
     retrieved_chunks = retrieve_similar_chunks(case_text)
 
@@ -464,6 +482,7 @@ def generate_courtroom_turn(
     history,
     case_context
 ):
+    client = get_openrouter_client()
 
     opponent_role = (
         "Prosecutor"
@@ -566,6 +585,7 @@ def generate_courtroom_summary(
     history,
     case_context
 ):
+    client = get_openrouter_client()
 
     opponent_role = (
         "Prosecutor"

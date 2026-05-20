@@ -1,15 +1,62 @@
 import CaseRiskScore from "./modules/CaseRiskScore";
 import ReactMarkdown from "react-markdown";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import "./App.css";
 import JudgmentPrediction from "./modules/JudgmentPrediction";
 import CourtroomPractice from "./modules/CourtroomPractice";
 import ContractAnalyzer from "./modules/ContractAnalyzer";
 import ComplianceChecker from "./modules/ComplianceChecker";
-export default function App() {
+import { BrowserRouter, Route, Routes, useNavigate } from "react-router-dom";
+import Login from "./auth/Login";
+import Signup from "./auth/Signup";
+import ForgotPassword from "./auth/ForgotPassword";
+import { apiFetch } from "./auth/authApi";
+import ProtectedRoute from "./auth/ProtectedRoute";
+import { useAuth } from "./auth/AuthContext";
+import { useToast } from "./ui/ToastProvider";
+const Dashboard = () => {
   const apiBaseUrl =
     import.meta.env.VITE_API_BASE_URL ||
     "http://127.0.0.1:8000";
+  const { user, logout } = useAuth();
+  const { addToast } = useToast();
+  const navigate = useNavigate();
+  const [profileOpen, setProfileOpen] = useState(false);
+  const displayName = user?.full_name || user?.email || "User";
+  const profileRole = user?.role || "Member";
+  const initials = useMemo(() => {
+    const source = displayName.trim();
+    if (!source) return "U";
+    const parts = source.split(/\s+/).filter(Boolean);
+    if (parts.length === 1) {
+      return parts[0].slice(0, 2).toUpperCase();
+    }
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  }, [displayName]);
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } finally {
+      setProfileOpen(false);
+      navigate("/login", { replace: true });
+    }
+  };
+
+  useEffect(() => {
+    const handleClose = (event) => {
+      if (!event.target.closest(".sidebar-profile")) {
+        setProfileOpen(false);
+      }
+    };
+
+    if (profileOpen) {
+      document.addEventListener("click", handleClose);
+    }
+
+    return () => document.removeEventListener("click", handleClose);
+  }, [profileOpen]);
+
 
   const [query, setQuery] = useState("");
   const [response, setResponse] = useState("");
@@ -19,6 +66,43 @@ export default function App() {
   const [file, setFile] = useState(null);
   const [uploaded, setUploaded] = useState(false);
   const [activeModule, setActiveModule] = useState("Legal Research");
+
+  const selectModule = (moduleName) => {
+    setActiveModule(moduleName);
+    if (typeof window !== "undefined") {
+      const slug = moduleName.toLowerCase().replace(/\s+/g, "-");
+      window.history.replaceState(null, "", `#${slug}`);
+      window.localStorage.setItem("cortex.activeModule", moduleName);
+    }
+  };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const hash = window.location.hash.replace("#", "").trim();
+    const saved = window.localStorage.getItem("cortex.activeModule");
+    const fromHash = hash
+      ? hash.replace(/-/g, " ").replace(/\b\w/g, (m) => m.toUpperCase())
+      : "";
+
+    if (fromHash) {
+      setActiveModule(fromHash);
+    } else if (saved) {
+      setActiveModule(saved);
+    }
+
+    const onHashChange = () => {
+      const updated = window.location.hash.replace("#", "").trim();
+      if (!updated) return;
+      const normalized = updated
+        .replace(/-/g, " ")
+        .replace(/\b\w/g, (m) => m.toUpperCase());
+      setActiveModule(normalized);
+      window.localStorage.setItem("cortex.activeModule", normalized);
+    };
+
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
 
   const handleSubmit = async () => {
     if (!query.trim()) return;
@@ -33,15 +117,20 @@ export default function App() {
 
         formData.append("file", file);
 
-        await fetch(`${apiBaseUrl}/upload-document`, {
+        await apiFetch("/upload-document", {
           method: "POST",
           body: formData,
         });
 
         setUploaded(true);
+        addToast({
+          title: "Upload complete",
+          message: "Document indexed for retrieval.",
+          type: "success",
+        });
       }
       
-      const res = await fetch(`${apiBaseUrl}/legal-query`, {
+      const data = await apiFetch("/legal-query", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -51,16 +140,30 @@ export default function App() {
         }),
       });
 
-      if (!res.ok) {
-        throw new Error("Failed to fetch response");
-      }
-
-      const data = await res.json();
-
       setResponse(data.answer.answer);
       setSources(data.answer.sources || []);
+      addToast({
+        title: "Analysis ready",
+        message: "Legal response generated.",
+        type: "success",
+      });
     } catch (err) {
-      setError(err.message);
+      if (err.status === 401) {
+        addToast({
+          title: "Session expired",
+          message: "Please sign in again.",
+          type: "error",
+        });
+        handleLogout();
+        return;
+      }
+      const message = err.message || "Request failed";
+      setError(message);
+      addToast({
+        title: "Request failed",
+        message,
+        type: "error",
+      });
     } finally {
       setLoading(false);
     }
@@ -77,13 +180,41 @@ export default function App() {
           CORTEX
         </div>
 
+        <div className="sidebar-profile">
+          <button
+            className="sidebar-profile-button"
+            type="button"
+            onClick={() => setProfileOpen((prev) => !prev)}
+            aria-expanded={profileOpen}
+          >
+            <div className="sidebar-avatar">{initials}</div>
+            <div className="sidebar-profile-meta">
+              <div className="sidebar-profile-name">{displayName}</div>
+              <div className="sidebar-profile-role">{profileRole}</div>
+            </div>
+            <span className="sidebar-profile-caret">▾</span>
+          </button>
+
+          {profileOpen && (
+            <div className="sidebar-profile-menu">
+              <button
+                className="sidebar-profile-item sidebar-profile-logout"
+                type="button"
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            </div>
+          )}
+        </div>
+
         <div className="sidebar-menu">
 
           <div
             className={`sidebar-menu-item ${
               activeModule === "Legal Research" ? "active" : ""
             }`}
-            onClick={() => setActiveModule("Legal Research")}
+            onClick={() => selectModule("Legal Research")}
           >
             Legal Research
           </div>
@@ -92,7 +223,7 @@ export default function App() {
             className={`sidebar-menu-item ${
               activeModule === "Case Risk Score" ? "active" : ""
             }`}
-            onClick={() => setActiveModule("Case Risk Score")}
+            onClick={() => selectModule("Case Risk Score")}
           >
             Case Risk Score
           </div>
@@ -101,7 +232,7 @@ export default function App() {
             className={`sidebar-menu-item ${
               activeModule === "Judgment Prediction" ? "active" : ""
             }`}
-            onClick={() => setActiveModule("Judgment Prediction")}
+            onClick={() => selectModule("Judgment Prediction")}
           >
             Judgment Prediction
           </div>
@@ -110,7 +241,7 @@ export default function App() {
             className={`sidebar-menu-item ${
               activeModule === "Courtroom Practice" ? "active" : ""
             }`}
-            onClick={() => setActiveModule("Courtroom Practice")}
+            onClick={() => selectModule("Courtroom Practice")}
           >
             Courtroom Practice
           </div>
@@ -119,7 +250,7 @@ export default function App() {
             className={`sidebar-menu-item ${
               activeModule === "Contract Analyzer" ? "active" : ""
             }`}
-            onClick={() => setActiveModule("Contract Analyzer")}
+            onClick={() => selectModule("Contract Analyzer")}
           >
             Contract Analyzer
           </div>
@@ -128,7 +259,7 @@ export default function App() {
             className={`sidebar-menu-item ${
               activeModule === "Compliance Checker" ? "active" : ""
             }`}
-            onClick={() => setActiveModule("Compliance Checker")}
+            onClick={() => selectModule("Compliance Checker")}
           >
             Compliance Checker
           </div>
@@ -382,5 +513,32 @@ export default function App() {
      
 
     </div>
+  );
+};
+
+
+
+export default function App() {
+  return (
+    <BrowserRouter
+      future={{
+        v7_startTransition: true,
+        v7_relativeSplatPath: true,
+      }}
+    >
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route
+          path="/*"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+    </BrowserRouter>
   );
 }

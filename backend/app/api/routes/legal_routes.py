@@ -14,7 +14,9 @@ class LegalQuery(BaseModel):
 
 
 @router.post("/legal-query")
-def legal_query(payload: LegalQuery):
+def legal_query(
+    payload: LegalQuery,
+):
     answer = generate_legal_answer(payload.query)
 
     return {
@@ -32,7 +34,9 @@ class CaseRiskRequest(BaseModel):
 
 
 @router.post("/case-risk")
-def case_risk(payload: CaseRiskRequest):
+def case_risk(
+    payload: CaseRiskRequest,
+):
     # Locate uploaded file
     BASE_DIR = os.path.dirname(
         os.path.dirname(

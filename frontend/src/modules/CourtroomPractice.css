@@ -11,22 +11,23 @@
   overflow: hidden;
 }
 
+
 .courtroom-sidebar {
   width: 34%;
   min-width: 340px;
   max-width: 460px;
   background: white;
   border-right: 1px solid #e5e5e5;
-  padding: 40px 28px;
+  padding: 32px 24px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
   height: 100vh;
   overflow: hidden;
 }
 
 .courtroom-sidebar h2 {
-  font-size: 34px;
+  font-size: 30px;
   color: #111;
 }
 
@@ -39,7 +40,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 8px 0 4px;
+  padding: 6px 0 2px;
   position: relative;
 }
 
@@ -145,7 +146,7 @@
 }
 
 .courtroom-upload {
-  padding: 18px;
+  padding: 16px;
   border-radius: 16px;
   background: #fafafa;
   border: 1px solid #ddd;
@@ -192,7 +193,7 @@
   margin-top: auto;
   background: #fafafa;
   border-radius: 20px;
-  padding: 20px;
+  padding: 18px;
   border: 1px solid #eee;
 }
 
@@ -219,7 +220,7 @@
 }
 
 .summary-action-row {
-  padding: 0 20px 14px 20px;
+  padding: 0 16px 12px 16px;
   display: flex;
   justify-content: flex-start;
 }
@@ -308,7 +309,7 @@
 }
 
 .chat-header {
-  padding: 26px 34px;
+  padding: 22px 28px;
   background: white;
   border-bottom: 1px solid #e5e5e5;
   font-size: 24px;
@@ -319,17 +320,17 @@
 
 .messages-container {
   flex: 1;
-  padding: 30px;
+  padding: 24px;
   min-height: 0;
   overflow-y: auto;
-  padding-bottom: 24px;
+  padding-bottom: 20px;
   display: flex;
   flex-direction: column;
 }
 
 .message {
   max-width: 70%;
-  padding: 20px;
+  padding: 18px;
   border-radius: 20px;
   line-height: 1.6;
 }
@@ -355,7 +356,7 @@
 }
 
 .chat-input-section {
-  padding: 18px 24px;
+  padding: 14px 18px;
   background: white;
   border-top: 1px solid #e5e5e5;
   display: flex;
@@ -370,9 +371,9 @@
   resize: none;
   border: 1px solid #ddd;
   border-radius: 18px;
-  padding: 18px;
+  padding: 16px;
   font-size: 15px;
-  min-height: 70px;
+  min-height: 64px;
   outline: none;
 }
 
@@ -386,7 +387,7 @@
   font-weight: 700;
   letter-spacing: 0.01em;
   cursor: pointer;
-  min-height: 56px;
+  min-height: 52px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
   transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease, opacity 160ms ease;
 }

@@ -1,11 +1,8 @@
 import { useState } from "react";
 import "./JudgmentPrediction.css";
+import { apiFetch } from "../auth/authApi";
 
 export default function JudgmentPrediction() {
-  const apiBaseUrl =
-    import.meta.env.VITE_API_BASE_URL ||
-    "http://127.0.0.1:8000";
-
   const [caseFile, setCaseFile] = useState(null);
   const [prediction, setPrediction] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -22,15 +19,10 @@ export default function JudgmentPrediction() {
 
       setLoading(true);
 
-      const res = await fetch(
-        `${apiBaseUrl}/predict-judgment`,
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-
-      const data = await res.json();
+      const data = await apiFetch("/predict-judgment", {
+        method: "POST",
+        body: formData,
+      });
 
       setPrediction(data);
 

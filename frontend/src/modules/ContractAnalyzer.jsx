@@ -1,10 +1,8 @@
 import { useState } from "react";
 import "./ContractAnalyzer.css";
+import { apiFetch } from "../auth/authApi";
 
 export default function ContractAnalyzer() {
-  const apiBaseUrl =
-    import.meta.env.VITE_API_BASE_URL ||
-    "http://127.0.0.1:8000";
   const [contractFile, setContractFile] = useState(null);
   const [analysis, setAnalysis] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -21,15 +19,10 @@ export default function ContractAnalyzer() {
 
       setLoading(true);
 
-      const res = await fetch(
-        `${apiBaseUrl}/analyze-contract`,
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-
-      const data = await res.json();
+      const data = await apiFetch("/analyze-contract", {
+        method: "POST",
+        body: formData,
+      });
 
       setAnalysis(data);
 

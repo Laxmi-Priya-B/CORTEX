@@ -1,12 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { jsPDF } from "jspdf";
 import "./CourtroomPractice.css";
+import { apiFetch } from "../auth/authApi";
 
 export default function CourtroomPractice() {
-  const apiBaseUrl =
-    import.meta.env.VITE_API_BASE_URL ||
-    "http://127.0.0.1:8000";
-
   const [caseFile, setCaseFile] = useState(null);
 
   const [role, setRole] = useState("defense");
@@ -79,21 +76,12 @@ export default function CourtroomPractice() {
         ]);
       }, 6000);
 
-      const res = await fetch(
-        `${apiBaseUrl}/start-courtroom-session`,
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
+      const data = await apiFetch("/start-courtroom-session", {
+        method: "POST",
+        body: formData,
+      });
 
       clearTimeout(timeoutId);
-
-      if (!res.ok) {
-        throw new Error(`Server error: ${res.status} ${res.statusText}`);
-      }
-
-      const data = await res.json();
 
       // If we already showed a client-side fallback, replace it with real server data.
       setCaseContext(data.caseTitle || "Case Analysis");
@@ -148,27 +136,18 @@ export default function CourtroomPractice() {
       setBusyAction("sending");
       setError(null);
 
-      const res = await fetch(
-        `${apiBaseUrl}/courtroom-turn`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            role,
-            userMessage,
-            history: rounds,
-            caseContext
-          })
-        }
-      );
-
-      if (!res.ok) {
-        throw new Error(`Server error: ${res.status} ${res.statusText}`);
-      }
-
-      const data = await res.json();
+      const data = await apiFetch("/courtroom-turn", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          role,
+          userMessage,
+          history: rounds,
+          caseContext
+        })
+      });
 
       setRounds((prevRounds) => ([
         ...prevRounds,
@@ -328,7 +307,7 @@ export default function CourtroomPractice() {
       setBusyAction("summarizing");
       setError(null);
 
-      const res = await fetch(`${apiBaseUrl}/courtroom-summary`, {
+      const data = await apiFetch("/courtroom-summary", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -339,12 +318,6 @@ export default function CourtroomPractice() {
           caseContext
         })
       });
-
-      if (!res.ok) {
-        throw new Error(`Server error: ${res.status} ${res.statusText}`);
-      }
-
-      const data = await res.json();
       setFinalSummary(data);
 
     } catch (err) {
